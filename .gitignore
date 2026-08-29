@@ -1,0 +1,9 @@
+# Model artifacts / weights (hosted on HuggingFace, not here)
+finetuning/output/
+finetuning/checkpoints/
+__pycache__/
+*.pyc
+
+# Local
+node_modules/
+.env

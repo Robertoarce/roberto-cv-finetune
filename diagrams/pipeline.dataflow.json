@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "CV Fine-tune & Quantize Pipeline",
+    "quality_profile": "showcase",
+    "viewBox": [1160, 640]
+  },
+  "stages": [
+    { "label": "Sources" },
+    { "label": "Prepare" },
+    { "label": "Fine-tune" },
+    { "label": "Quantize" },
+    { "label": "Serve" }
+  ],
+  "nodes": [
+    { "id": "cv", "type": "database", "label": "CV Corpus", "sublabel": "cv.js · roberto.txt", "stage": 0, "row": 0, "tag": "facts" },
+    { "id": "base", "type": "external", "label": "Base Model", "sublabel": "Llama-3.2-3B-Instruct", "stage": 0, "row": 2, "tag": "ungated mirror" },
+    { "id": "dataset", "type": "backend", "label": "CV Dataset", "sublabel": "~250 grounded Q&A", "stage": 1, "row": 1, "tag": "synthetic" },
+    { "id": "train", "type": "backend", "label": "LoRA Training", "sublabel": "RTX 5080 · torch cu128", "stage": 2, "row": 1, "tag": "completion-only" },
+    { "id": "merged", "type": "database", "label": "Merged Weights", "sublabel": "bf16 safetensors", "stage": 3, "row": 0, "tag": "LoRA merged" },
+    { "id": "quant", "type": "backend", "label": "MLC Quantize", "sublabel": "q4f16_1 · convert_weight", "stage": 3, "row": 2, "tag": "CPU" },
+    { "id": "hf", "type": "cloud", "label": "HuggingFace", "sublabel": "roberto-cv-models", "stage": 4, "row": 1, "tag": "public" },
+    { "id": "webllm", "type": "frontend", "label": "Browser · WebLLM", "sublabel": "WebGPU · cached", "stage": 4, "row": 3, "tag": "on-device" }
+  ],
+  "flows": [
+    { "from": "cv", "to": "dataset", "label": "facts" },
+    { "from": "base", "to": "train", "label": "base weights", "route": "bottom-channel" },
+    { "from": "dataset", "to": "train", "label": "Q&A pairs", "route": "straight" },
+    { "from": "train", "to": "merged", "label": "adapters" },
+    { "from": "merged", "to": "quant", "label": "bf16 weights", "variant": "emphasis" },
+    { "from": "quant", "to": "hf", "label": "q4 shards", "variant": "emphasis" },
+    { "from": "hf", "to": "webllm", "label": "resolve/main", "variant": "emphasis" }
+  ]
+}
